@@ -87,3 +87,4 @@ footer{max-width:1240px;margin:0 auto 40px;padding:0 20px;display:flex;gap:12px;
 @media(max-width:560px){.me span{display:none}.metric{grid-template-columns:minmax(0,1fr)}.metric b{text-align:left}.metric .tag{justify-self:start}}
 .t button,.t select{white-space:nowrap}.scroll table.t{min-width:520px}
 @media(max-width:560px){.f.wide{display:block}.f.wide>:last-child:not(small){margin-top:10px}}
+.scroll table.t.fit{min-width:0}
