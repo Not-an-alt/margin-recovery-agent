@@ -1,0 +1,16 @@
+{
+  "name": "margin-recovery-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Working prototype: finds supplier price rises in a small cafe's bills and drafts one action for the owner to approve.",
+  "main": "server.js",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "test": "node --no-warnings --test test/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "pg": "^8.23.1"
+  }
+}

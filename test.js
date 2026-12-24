@@ -1,0 +1,32 @@
+const assert = require('assert'), D = require('./data.js'), E = require('./engine.js'), W = require('./drafts.js');
+const S = D.settings, READ = ['poultry-2026-12-23'], P = E.pricesNow(D, S, READ);
+let n = 0; const test = (name, f) => { f(); n++; console.log('ok  ' + name); };
+const look = (i, s = S, r = READ) => E.assess(D, i, s, r), near = (a, b, t = 1) => assert(Math.abs(a - b) <= t, `${a} is not close to ${b}`);
+
+test('every bill line has a stored reading', () => D.bills.forEach(b => b.lines.forEach(l => assert(D.readings[l.raw], l.raw))));
+test('different names and packs become one unit price', () => { near(look('chicken').now, 290, .01); near(look('mozz').now, 477.78, .01); near(look('bun').now, 9.5, .001); });
+test('three items need a decision, seven do not', () => assert.deepEqual(Object.keys(D.items).filter(i => look(i).status === 'act'), ['chicken', 'mozz', 'bun']));
+test('one high bill is only watched', () => assert.equal(look('chicken', S, []).status, 'watch'));
+test('a breach of an agreed rate does not wait', () => { const D2 = { ...D, bills: D.bills.filter(b => b.date < '2026-12-20') }; assert.equal(E.assess(D2, 'bun', S).status, 'act'); });
+test('monthly loss = price change x monthly use', () => { near(look('chicken').impact, 50 * 274.6); near(look('mozz').impact, 47.7778 * 68.8); near(look('bun').impact, 1.5 * 1040); });
+test('tomatoes at Rs 58 are a usual swing', () => assert.match(look('tomato').why, /Usual swing/));
+test('milk is inside the limit, oil is below the minimum', () => { assert.match(look('milk').why, /limit/); assert.match(look('oil').why, /Below/); });
+test('a doubled coffee order is not a price rise', () => assert.equal(look('beans').status, 'steady'));
+test('owner limits change what is raised', () => { assert.equal(look('milk', { ...S, tolerance: 2 }).status, 'act'); assert.equal(look('oil', { ...S, minImpact: 200 }).status, 'act'); assert.equal(look('bun', { ...S, itemTolerance: { bun: 25 } }).status, 'steady'); });
+test('recommendation follows the cause', () => assert.deepEqual(['chicken', 'mozz', 'bun'].map(i => E.options(D, look(i), S, P).pick), ['price', 'match', 'query']));
+test('price plan: two dishes, 75% or more, never above the loss', () => { const p = E.options(D, look('chicken'), S, P).plan; assert.deepEqual(p.changes.map(c => c.id).sort(), ['bowl', 'sandwich']); assert(p.share >= .75 && p.share <= 1); });
+test('a locked dish is never repriced', () => { const p = E.options(D, look('chicken'), { ...S, locked: ['sandwich'] }, P).plan; assert(!p.changes.some(c => c.id === 'sandwich')); assert(p.share >= .75); });
+test('no raise goes above the owner limit', () => { for (const m of [2, 3, 5, 8]) E.pricePlan(D, look('chicken'), { ...S, maxRaise: m }, P).changes.forEach(c => assert(c.raise <= c.price * m / 100 + 1e-9)); });
+test('at the break-even fall a raise earns nothing', () => { const p = E.options(D, look('chicken'), S, P).plan; p.changes.forEach(c => near(E.planAt(D, { changes: [c] }, c.breakEven), 0, .01)); });
+test('GST is taken out of every raise', () => near(E.netRaise(D, 10), 9.5238, .001));
+test('drafts contain only figures from the bills or the engine', () => { let k = 0; for (const i of ['chicken', 'mozz', 'bun']) { const a = look(i), o = E.options(D, a, S, P); for (const x of o.list) for (const l of ['en', 'hi']) { const t = W.write(D, a, o, x.key, l); if (!t) continue; k++; assert(!/undefined|NaN/.test(t), t); assert.deepEqual(E.unknownNumbers(t, W.allowed(D, a, o)), [], t); } } assert(k >= 10); });
+test('an invented figure is caught', () => { const a = look('mozz'), o = E.options(D, a, S, P); assert.deepEqual(E.unknownNumbers('Match ₹399 please', W.allowed(D, a, o)), [399]); });
+test('a sales fall past break-even is reported as a loss', () => { const a = look('chicken'), r = E.result(D, a, 'price', E.options(D, a, S, P).plan), b = r.rows.find(x => x.id === 'bowl'); assert(b.past && b.monthly < 0); });
+test('buns credit = 480 buns x Rs 1.50', () => near(E.overcharge(look('bun')), 720, .01));
+
+const f = E.fixedRules(D), real = new Set(['chicken', 'mozz', 'bun']), start = { chicken: '2026-12-16', mozz: '2026-12-15', bun: '2026-12-14' };
+const good = f.byLine.filter(x => real.has(x.item) && x.bill.endsWith(start[x.item]));
+console.log(`\n${n} tests passed\n\nSame ${D.bills.length} bills (${D.bills.reduce((s, b) => s + b.lines.length, 0)} lines), 3 real problems planted in the data`);
+console.log(`Rule "printed rate up more than 5%": ${f.byLine.length} alerts, ${good.length} of 3 problems found`);
+console.log(`Rule "bill total up more than 5%":   ${f.byTotal.length} alerts, ${f.byTotal.filter(x => x.items.some(i => real.has(i) && x.bill.endsWith(start[i]))).length} contain a problem, none say which item or why`);
+console.log(`Agent:                               3 cases, 3 of 3 problems found`);

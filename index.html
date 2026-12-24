@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Margin Recovery Agent prototype</title>
+<meta name="claude:search" content="Clickable prototype of an AI agent for small cafes. It reads supplier bills, finds unit price rises, works out which dishes lose margin, recommends one action, and tracks the result after the owner approves. White and blue business tool with tabs for Today, Bills, Results and Controls. Uses sample data.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Kalam:wght@400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="strip">Concept prototype. Not a Razorpay product. The cafe, suppliers, prices and results are sample data.</p>
+<header>
+  <div class="bar">
+    <div class="who"><b>Margin Recovery Agent</b><span id="cafe"></span></div>
+    <nav id="nav" aria-label="Sections"></nav>
+    <button class="ghost" id="reset">Reset demo</button>
+  </div>
+</header>
+<main id="app"></main>
+<div id="msg" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="drafts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

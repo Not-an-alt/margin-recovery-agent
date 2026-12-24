@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Margin Recovery Agent</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Working prototype. Finds supplier price rises in a small cafe's bills and drafts one action for the owner to approve. Sample data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1d4a'/%3E%3Cpath d='M9 21l5-6 4 3 6-8' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Kalam:wght@400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="strip">Concept prototype. Not a Razorpay product. The cafe, suppliers, bills and results are sample data.</p>
+<header id="head" hidden>
+  <div class="bar">
+    <div class="who"><b>Margin Recovery Agent</b><span id="cafe"></span></div>
+    <nav id="nav" aria-label="Sections"></nav>
+    <div class="me"><span id="me"></span><button class="ghost" data-do="signout">Sign out</button></div>
+  </div>
+</header>
+<main id="app"></main>
+<footer id="foot" hidden>
+  <button data-do="advance" data-edit>Demo: move ahead 14 days</button><button data-do="reset" data-owner>Reset demo</button>
+  <label class="chk" for="dev"><input type="checkbox" id="dev"> Developer view</label>
+</footer>
+<section id="calls" class="card" hidden aria-label="API calls"></section>
+<div id="msg" role="status" aria-live="polite"></div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
